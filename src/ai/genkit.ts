@@ -47,22 +47,31 @@ export async function callAI(prompt: string): Promise<string> {
   return buildAdaptiveTutorFallback(prompt);
 }
 
-function buildAdaptiveTutorFallback(prompt: string): string {
-  const cleanTopic = prompt
+function extractCleanTopic(rawPrompt: string): string {
+  const afterColon = rawPrompt.includes(':')
+    ? rawPrompt.split(':').slice(1).join(':')
+    : rawPrompt;
+
+  return afterColon
     .replace(/^(explain|teach me|what is|how does|help me with|solve)\s+/i, '')
+    .replace(/\s*(simply|completely|for me pls|pls)\s*$/i, '')
     .replace(/\?+$/, '')
-    .trim();
+    .trim() || 'this topic';
+}
 
-  return `### Concept Breakdown: ${cleanTopic || 'Core Topic'}
+function buildAdaptiveTutorFallback(prompt: string): string {
+  const topic = extractCleanTopic(prompt);
 
-**1. Core Intuition**
-At its foundation, **${cleanTopic || 'this concept'}** works by connecting fundamental principles to observable patterns. Rather than memorizing isolated facts, focus on *why* each step follows the previous one.
+  return `Concept Breakdown: ${topic}
 
-**2. Key Principles to Master**
-- **Foundational Rule:** Identify the primary inputs, forces, or definitions governing the system before solving.
-- **Common Misconception Alert:** Students often confuse surface-level definitions with underlying mechanisms—always test your intuition on an edge case.
-- **Exam Application:** Break multi-step problems into known values, governing relationships, and unit/logic verification.
+1. Core Intuition
+At its foundation, ${topic} works by connecting basic principles to clear cause-and-effect patterns. Focus on why each step happens rather than memorizing words alone.
 
-**3. Quick Check-In**
-Try explaining **${cleanTopic || 'this idea'}** back in one sentence, or tell me which specific part feels unclear so we can drill deeper!`;
+2. Key Principles to Master
+- Core Rule: Identify the starting inputs, forces, or conditions before solving.
+- Common Misconception Alert: Watch out for mixing up surface definitions with how the process actually works in edge cases.
+- Exam Strategy: List what is given, state the governing rule or formula, and check your units or logic at the end.
+
+3. Quick Check-In
+Try summarizing ${topic} in one sentence, or tell me which part you want to practice with a question.`;
 }
